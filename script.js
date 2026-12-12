@@ -54,11 +54,8 @@ const products = [
   }
 ];
 
-
-// Estado del carrito (persistido en localStorage)
 let cart = JSON.parse(localStorage.getItem("apex_cart")) || [];
 
-// Referencias al DOM
 const productsGrid = document.getElementById("products-grid");
 const filterBtns = document.querySelectorAll(".filter-btn");
 const cartBtn = document.getElementById("cart-btn");
@@ -70,12 +67,10 @@ const cartCount = document.getElementById("cart-count");
 const cartTotal = document.getElementById("cart-total");
 const checkoutBtn = document.getElementById("checkout-btn");
 
-// Formateador de moneda (ARS)
 const formatPrice = (price) => {
   return "$" + price.toLocaleString("es-AR");
 };
 
-// Renderizar productos en pantalla
 function renderProducts(category = "todos") {
   const filtered = category === "todos"
     ? products
@@ -105,7 +100,6 @@ function renderProducts(category = "todos") {
     .join("");
 }
 
-// Agregar producto al carrito
 function addToCart(productId) {
   const existing = cart.find((item) => item.id === productId);
   if (existing) {
@@ -118,7 +112,6 @@ function addToCart(productId) {
   openCart();
 }
 
-// Cambiar cantidad o eliminar ítem
 function changeQty(productId, delta) {
   const item = cart.find((i) => i.id === productId);
   if (!item) return;
@@ -130,7 +123,6 @@ function changeQty(productId, delta) {
   updateCart();
 }
 
-// Actualizar UI y localStorage del carrito
 function updateCart() {
   localStorage.setItem("apex_cart", JSON.stringify(cart));
 
@@ -164,8 +156,8 @@ function updateCart() {
     .join("");
 }
 
-// Abrir y cerrar drawer del carrito
 function openCart() {
+  closeProductDetail();
   cartDrawer.classList.add("open");
   cartDrawer.setAttribute("aria-hidden", "false");
   overlay.classList.add("active");
@@ -177,7 +169,6 @@ function closeCart() {
   overlay.classList.remove("active");
 }
 
-// Eventos de filtros
 filterBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     filterBtns.forEach((b) => b.classList.remove("active"));
@@ -186,10 +177,8 @@ filterBtns.forEach((btn) => {
   });
 });
 
-// Eventos del carrito
 cartBtn.addEventListener("click", openCart);
 closeCartBtn.addEventListener("click", closeCart);
-overlay.addEventListener("click", closeCart);
 
 checkoutBtn.addEventListener("click", () => {
   if (cart.length === 0) {
@@ -202,9 +191,6 @@ checkoutBtn.addEventListener("click", () => {
   closeCart();
 });
 
-// Inicialización
-renderProducts();
-updateCart();
 // --- LÓGICA DEL MODAL DE DETALLE ---
 const productModal = document.getElementById("product-modal");
 const closeModalBtn = document.getElementById("close-modal");
@@ -244,6 +230,23 @@ function closeProductDetail() {
     overlay.classList.remove("active");
   }
 }
+
+closeModalBtn.addEventListener("click", closeProductDetail);
+overlay.addEventListener("click", () => {
+  closeProductDetail();
+  closeCart();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeProductDetail();
+    closeCart();
+  }
+});
+
+// Inicialización
+renderProducts();
+updateCart();
+
 
 closeModalBtn.addEventListener("click", closeProductDetail);
 overlay.addEventListener("click", closeProductDetail);
