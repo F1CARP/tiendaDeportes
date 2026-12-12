@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APEX SPORT | Equipamiento Deportivo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header / Navegación -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">APEX<span>SPORT</span></a>
+      <nav class="nav-links">
+        <a href="#inicio">Inicio</a>
+        <a href="#productos">Productos</a>
+        <a href="#ofertas">Ofertas</a>
+      </nav>
+      <button id="cart-btn" class="cart-btn" aria-label="Abrir carrito">
+        🛒 Carrito (<span id="cart-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="inicio" class="hero">
+    <div class="container hero-content">
+      <span class="badge">Nueva Colección 2026</span>
+      <h1>Superá tus límites en cada entrenamiento</h1>
+      <p>Indumentaria, calzado y accesorios de alto rendimiento diseñados para atletas exigentes.</p>
+      <a href="#productos" class="btn-primary">Ver Catálogo</a>
+    </div>
+  </section>
+
+  <!-- Catálogo de Productos -->
+  <main id="productos" class="container section">
+    <div class="section-header">
+      <h2>Nuestros Productos</h2>
+      <div class="filters" role="group" aria-label="Filtrar por categoría">
+        <button class="filter-btn active" data-category="todos">Todos</button>
+        <button class="filter-btn" data-category="calzado">Calzado</button>
+        <button class="filter-btn" data-category="indumentaria">Indumentaria</button>
+        <button class="filter-btn" data-category="accesorios">Accesorios</button>
+      </div>
+    </div>
+
+    <div id="products-grid" class="products-grid">
+      <!-- Los productos se renderizan dinámicamente desde script.js -->
+    </div>
+  </main>
+
+  <!-- Banner Promocional -->
+  <section id="ofertas" class="promo-banner">
+    <div class="container">
+      <h2>Envío gratis en compras mayores a $80.000</h2>
+      <p>3 y 6 cuotas sin interés con tarjetas seleccionadas.</p>
+    </div>
+  </section>
+
+  <!-- Drawer del Carrito de Compras -->
+  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Tu Carrito</h3>
+      <button id="close-cart" class="close-btn" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <div id="cart-items" class="cart-items">
+      <!-- Ítems del carrito -->
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total:</span>
+        <strong id="cart-total">$0</strong>
+      </div>
+      <button id="checkout-btn" class="btn-primary full-width">Finalizar Compra</button>
+    </div>
+  </aside>
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>&copy; 2026 APEX SPORT. Todos los derechos reservados.</p>
+      <p>Desarrollado con HTML, CSS y JavaScript Vanilla.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
