@@ -2,7 +2,7 @@
 const STORE_PHONE_DISPLAY = "+54 9 249 412-3456";
 const STORE_WHATSAPP_NUMBER = "5492494123456";
 
-// Base de datos de productos con descripción
+// Base de datos de productos
 const products = [
   {
     id: 1,
@@ -54,23 +54,81 @@ const products = [
   }
 ];
 
-let cart = JSON.parse(localStorage.getItem("apex_cart")) || [];
-
 const productsGrid = document.getElementById("products-grid");
 const filterBtns = document.querySelectorAll(".filter-btn");
+
+// Ocultar el botón del carrito del header si quedó en el HTML
 const cartBtn = document.getElementById("cart-btn");
-const closeCartBtn = document.getElementById("close-cart");
-const cartDrawer = document.getElementById("cart-drawer");
-const overlay = document.getElementById("overlay");
-const cartItemsContainer = document.getElementById("cart-items");
-const cartCount = document.getElementById("cart-count");
-const cartTotal = document.getElementById("cart-total");
-const checkoutBtn = document.getElementById("checkout-btn");
+if (cartBtn) cartBtn.style.display = "none";
 
-const formatPrice = (price) => {
-  return "$" + price.toLocaleString("es-AR");
-};
+const formatPrice = (price) => "$" + price.toLocaleString("es-AR");
 
+// Crear el modal dinámicamente si no existe en el HTML
+function ensureModalExists() {
+  let modal = document.getElementById("product-modal");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "product-modal";
+  modal.setAttribute("aria-hidden", "true");
+  modal.style.cssText = `
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 9999; display: none; align-items: center;
+    justify-content: center; padding: 1rem;
+  `;
+
+  modal.innerHTML = `
+    <div id="modal-box" style="
+      background: #fff; width: 100%; max-width: 900px; border-radius: 14px;
+      overflow: hidden; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    ">
+      <button id="close-modal-btn" aria-label="Cerrar" style="
+        position: absolute; top: 12px; right: 14px; width: 38px; height: 38px;
+        border-radius: 50%; border: none; background: #fff; font-size: 1.6rem;
+        cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 10;
+        line-height: 1;
+      ">&times;</button>
+
+      <div style="background: #f3f4f6; min-height: 340px;">
+        <img id="modal-img" src="" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
+
+      <div style="padding: 2rem; display: flex; flex-direction: column; justify-content: center;">
+        <span id="modal-category" style="font-size: 0.8rem; text-transform: uppercase; color: #ff4d00; font-weight: 700;"></span>
+        <h2 id="modal-title" style="font-size: 1.7rem; margin: 0.4rem 0 0.75rem; color: #111827;"></h2>
+        <p id="modal-price" style="font-size: 1.85rem; font-weight: 800; color: #111827; margin-bottom: 1rem;"></p>
+        <p id="modal-desc" style="color: #4b5563; font-size: 1rem; line-height: 1.6; margin-bottom: 1.5rem;"></p>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; padding: 1rem; border-radius: 8px;">
+          <span style="display: block; font-size: 0.85rem; color: #166534; font-weight: 600; margin-bottom: 0.35rem;">
+            💬 Hacé tu pedido por WhatsApp o teléfono:
+          </span>
+          <a id="modal-phone-link" href="#" target="_blank" rel="noopener noreferrer" style="
+            display: inline-block; font-size: 1.2rem; font-weight: 800; color: #15803d; text-decoration: none;
+          "></a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  // Cerrar al tocar la X o el fondo oscuro
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal || e.target.id === "close-modal-btn") {
+      closeProductDetail();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeProductDetail();
+  });
+
+  return modal;
+}
+
+// Renderizar tarjetas del catálogo
 function renderProducts(category = "todos") {
   const filtered = category === "todos"
     ? products
@@ -79,20 +137,13 @@ function renderProducts(category = "todos") {
   productsGrid.innerHTML = filtered
     .map(
       (product) => `
-      <article class="product-card">
-        <div class="product-clickable" onclick="openProductDetail(${product.id})">
-          <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy">
-        </div>
+      <article class="product-card" style="cursor: pointer;" onclick="openProductDetail(${product.id})">
+        <img src="${product.image}" alt="${product.name}" class="product-img" loading="lazy">
         <div class="product-info">
           <span class="product-category">${product.category}</span>
-          <div class="product-clickable" onclick="openProductDetail(${product.id})">
-            <h3 class="product-title">${product.name}</h3>
-            <p class="product-hint">Ver descripción y WhatsApp &rarr;</p>
-          </div>
+          <h3 class="product-title">${product.name}</h3>
           <p class="product-price">${formatPrice(product.price)}</p>
-          <button class="add-btn" onclick="addToCart(${product.id})">
-            Agregar al carrito
-          </button>
+          <button type="button" class="add-btn">Ver producto y teléfono</button>
         </div>
       </article>
     `
@@ -100,104 +151,12 @@ function renderProducts(category = "todos") {
     .join("");
 }
 
-function addToCart(productId) {
-  const existing = cart.find((item) => item.id === productId);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    const product = products.find((p) => p.id === productId);
-    cart.push({ ...product, qty: 1 });
-  }
-  updateCart();
-  openCart();
-}
-
-function changeQty(productId, delta) {
-  const item = cart.find((i) => i.id === productId);
-  if (!item) return;
-
-  item.qty += delta;
-  if (item.qty <= 0) {
-    cart = cart.filter((i) => i.id !== productId);
-  }
-  updateCart();
-}
-
-function updateCart() {
-  localStorage.setItem("apex_cart", JSON.stringify(cart));
-
-  const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
-  const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
-
-  cartCount.textContent = totalItems;
-  cartTotal.textContent = formatPrice(totalPrice);
-
-  if (cart.length === 0) {
-    cartItemsContainer.innerHTML = `<p style="color: #6b7280; text-align: center; margin-top: 2rem;">Tu carrito está vacío.</p>`;
-    return;
-  }
-
-  cartItemsContainer.innerHTML = cart
-    .map(
-      (item) => `
-      <div class="cart-item">
-        <div class="cart-item-info">
-          <h4>${item.name}</h4>
-          <p>${formatPrice(item.price)} c/u</p>
-        </div>
-        <div class="cart-controls">
-          <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
-          <span>${item.qty}</span>
-          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function openCart() {
-  closeProductDetail();
-  cartDrawer.classList.add("open");
-  cartDrawer.setAttribute("aria-hidden", "false");
-  overlay.classList.add("active");
-}
-
-function closeCart() {
-  cartDrawer.classList.remove("open");
-  cartDrawer.setAttribute("aria-hidden", "true");
-  overlay.classList.remove("active");
-}
-
-filterBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterBtns.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    renderProducts(btn.dataset.category);
-  });
-});
-
-cartBtn.addEventListener("click", openCart);
-closeCartBtn.addEventListener("click", closeCart);
-
-checkoutBtn.addEventListener("click", () => {
-  if (cart.length === 0) {
-    alert("Agregá al menos un producto antes de finalizar la compra.");
-    return;
-  }
-  alert("¡Gracias por tu compra en APEX SPORT! Tu pedido ha sido procesado.");
-  cart = [];
-  updateCart();
-  closeCart();
-});
-
-// --- LÓGICA DEL MODAL DE DETALLE ---
-const productModal = document.getElementById("product-modal");
-const closeModalBtn = document.getElementById("close-modal");
-
+// Mostrar el producto en grande con foto a la izquierda y datos a la derecha
 function openProductDetail(productId) {
   const product = products.find((p) => p.id === productId);
   if (!product) return;
+
+  const modal = ensureModalExists();
 
   document.getElementById("modal-img").src = product.image;
   document.getElementById("modal-img").alt = product.name;
@@ -207,49 +166,32 @@ function openProductDetail(productId) {
   document.getElementById("modal-desc").textContent = product.description;
 
   const mensaje = encodeURIComponent(
-    `Hola! Quiero hacer un pedido de: ${product.name} (${formatPrice(product.price)})`
+    `Hola! Quiero consultar/pedir este producto: ${product.name} (${formatPrice(product.price)})`
   );
   const phoneLink = document.getElementById("modal-phone-link");
-  phoneLink.textContent = STORE_PHONE_DISPLAY;
+  phoneLink.textContent = `📲 ${STORE_PHONE_DISPLAY}`;
   phoneLink.href = `https://wa.me{STORE_WHATSAPP_NUMBER}?text=${mensaje}`;
 
-  document.getElementById("modal-add-btn").onclick = () => {
-    closeProductDetail();
-    addToCart(product.id);
-  };
-
-  productModal.classList.add("open");
-  productModal.setAttribute("aria-hidden", "false");
-  overlay.classList.add("active");
+  modal.style.display = "flex";
+  modal.setAttribute("aria-hidden", "false");
 }
 
 function closeProductDetail() {
-  productModal.classList.remove("open");
-  productModal.setAttribute("aria-hidden", "true");
-  if (!cartDrawer.classList.contains("open")) {
-    overlay.classList.remove("active");
+  const modal = document.getElementById("product-modal");
+  if (modal) {
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
   }
 }
 
-closeModalBtn.addEventListener("click", closeProductDetail);
-overlay.addEventListener("click", () => {
-  closeProductDetail();
-  closeCart();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    closeProductDetail();
-    closeCart();
-  }
+// Filtros por categoría
+filterBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    filterBtns.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts(btn.dataset.category);
+  });
 });
 
 // Inicialización
 renderProducts();
-updateCart();
-
-
-closeModalBtn.addEventListener("click", closeProductDetail);
-overlay.addEventListener("click", closeProductDetail);
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeProductDetail();
-});
