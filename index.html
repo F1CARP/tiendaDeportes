@@ -56,6 +56,33 @@
       <p>3 y 6 cuotas sin interés con tarjetas seleccionadas.</p>
     </div>
   </section>
+//modificacion de codigo
+    <!-- Modal de Detalle de Producto -->
+  <div id="product-modal" class="modal" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <button id="close-modal" class="close-btn modal-close" aria-label="Cerrar detalle">&times;</button>
+      <div class="modal-body">
+        <div class="modal-img-wrapper">
+          <img id="modal-img" src="" alt="">
+        </div>
+        <div class="modal-info">
+          <span id="modal-category" class="product-category"></span>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <p id="modal-price" class="modal-price"></p>
+          <p id="modal-desc" class="modal-desc"></p>
+
+          <div class="order-phone-box">
+            <span class="phone-label">💬 Hacé tu pedido directo por WhatsApp:</span>
+            <a id="modal-phone-link" href="#" target="_blank" rel="noopener noreferrer" class="phone-number"></a>
+          </div>
+
+          <div class="modal-actions">
+            <button id="modal-add-btn" class="btn-primary full-width">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Drawer del Carrito de Compras -->
   <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
