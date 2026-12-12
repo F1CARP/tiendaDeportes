@@ -16,9 +16,6 @@
         <a href="#productos">Productos</a>
         <a href="#ofertas">Ofertas</a>
       </nav>
-      <button id="cart-btn" class="cart-btn" aria-label="Abrir carrito">
-        🛒 Carrito (<span id="cart-count">0</span>)
-      </button>
     </div>
   </header>
 
@@ -56,11 +53,11 @@
       <p>3 y 6 cuotas sin interés con tarjetas seleccionadas.</p>
     </div>
   </section>
-//modificacion de codigo
-    <!-- Modal de Detalle de Producto -->
+
+  <!-- Modal de Detalle de Producto -->
   <div id="product-modal" class="modal" aria-hidden="true" role="dialog">
     <div class="modal-content">
-      <button id="close-modal" class="close-btn modal-close" aria-label="Cerrar detalle">&times;</button>
+      <button id="close-modal" class="modal-close" aria-label="Cerrar detalle">&times;</button>
       <div class="modal-body">
         <div class="modal-img-wrapper">
           <img id="modal-img" src="" alt="">
@@ -72,42 +69,19 @@
           <p id="modal-desc" class="modal-desc"></p>
 
           <div class="order-phone-box">
-            <span class="phone-label">💬 Hacé tu pedido directo por WhatsApp:</span>
+            <span class="phone-label">💬 Hacé tu pedido por WhatsApp o teléfono:</span>
             <a id="modal-phone-link" href="#" target="_blank" rel="noopener noreferrer" class="phone-number"></a>
-          </div>
-
-          <div class="modal-actions">
-            <button id="modal-add-btn" class="btn-primary full-width">Agregar al carrito</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Drawer del Carrito de Compras -->
-  <aside id="cart-drawer" class="cart-drawer" aria-hidden="true">
-    <div class="cart-header">
-      <h3>Tu Carrito</h3>
-      <button id="close-cart" class="close-btn" aria-label="Cerrar carrito">&times;</button>
-    </div>
-    <div id="cart-items" class="cart-items">
-      <!-- Ítems del carrito -->
-    </div>
-    <div class="cart-footer">
-      <div class="cart-total">
-        <span>Total:</span>
-        <strong id="cart-total">$0</strong>
-      </div>
-      <button id="checkout-btn" class="btn-primary full-width">Finalizar Compra</button>
-    </div>
-  </aside>
-  <div id="overlay" class="overlay"></div>
-
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-content">
       <p>&copy; 2026 APEX SPORT. Todos los derechos reservados.</p>
-      <p>Desarrollado con HTML, CSS y JavaScript Vanilla.</p>
+      <p>Pedidos por WhatsApp: +54 9 249 412-3456</p>
     </div>
   </footer>
 
